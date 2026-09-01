@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "agent37/default",
+  "provider": {
+    "agent37": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Agent37 managed model",
+      "options": {
+        "baseURL": "{env:AGENT37_LLM_PROXY_URL}",
+        "apiKey": "{env:AGENT37_MANAGED_TOKEN}"
+      },
+      "models": {
+        "default": {
+          "name": "Agent37 default (fast, low-cost, kept current)"
+        }
+      }
+    }
+  }
+}

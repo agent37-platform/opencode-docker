@@ -1,0 +1,35 @@
+# OpenCode headless in CI, containerized.
+#
+# Copy into .github/workflows/ and add a provider key as a repository secret
+# (Settings -> Secrets and variables -> Actions). OPENROUTER_API_KEY is used
+# below; any provider key OpenCode recognizes works the same way (see the
+# environment list in docker-compose.yml).
+#
+# Want the "/oc fix this" bot on issues and PRs instead? That is OpenCode's own
+# GitHub integration (`opencode github install`, action anomalyco/opencode/github).
+# This workflow is for running a pinned image you control on your own schedule.
+#
+# Manual trigger so it never burns tokens by surprise; switch `on:` to
+# pull_request for automatic runs.
+
+name: opencode-docker
+on:
+  workflow_dispatch:
+
+jobs:
+  opencode-task:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the OpenCode image
+        run: docker build -t opencode-docker https://github.com/agent37-platform/opencode-docker.git
+
+      - name: Run a headless task against the checkout
+        run: |
+          docker run --rm -i \
+            -e OPENROUTER_API_KEY='${{ secrets.OPENROUTER_API_KEY }}' \
+            -v "$PWD:/workspace" \
+            opencode-docker \
+            opencode run --format json --model openrouter/anthropic/claude-sonnet-5 \
+              "List the three riskiest files in this repo and say why, one line each."

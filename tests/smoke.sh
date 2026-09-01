@@ -13,7 +13,10 @@ echo "== managed config disables autoupdate"
 docker run --rm "$IMG" cat /etc/opencode/opencode.json | grep -q '"autoupdate": false'
 
 echo "== provider from env var"
-docker run --rm -e OPENROUTER_API_KEY=placeholder "$IMG" opencode models openrouter | head -1 | grep -q '^openrouter/'
+# Capture instead of piping into head/grep -q: an early-exiting consumer sends
+# opencode a SIGPIPE mid-list, which fails the pipeline under pipefail.
+models=$(docker run --rm -e OPENROUTER_API_KEY=placeholder "$IMG" opencode models openrouter)
+grep -q '^openrouter/' <<< "$models"
 
 echo "== server: basic auth + health"
 cid=$(docker run -d -e OPENCODE_SERVER_PASSWORD=smoke -p 127.0.0.1:4096:4096 "$IMG" \

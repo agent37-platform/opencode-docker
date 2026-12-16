@@ -147,8 +147,8 @@ curl -X POST https://api.agent37.com/v1/instances \
 
 # 4. Open https://<id>.agent37.app in a browser for the OpenCode web UI (basic auth),
 #    or drive it headless over the exec API from your app or your own cron
-curl -X POST https://api.agent37.com/v1/instances/<id>/exec \
-  -H "Authorization: Bearer $AGENT37_API_KEY" -H "Content-Type: application/json" \
+curl -X POST https://sandbox.agent37.app/v1/instances/<id>/exec \
+  -H "X-Agent37-Key: $AGENT37_API_KEY" -H "Content-Type: application/json" \
   -d '{ "command": "cd /workspace && opencode run --format json \"Triage the open issues in this repo\"" }'
 ```
 
